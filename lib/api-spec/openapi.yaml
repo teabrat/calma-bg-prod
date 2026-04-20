@@ -3,20 +3,30 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CALMA BG Yoga & Wellness Studio API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication and user sessions
+  - name: classes
+    description: Yoga and pilates class management
+  - name: bookings
+    description: Class booking operations
+  - name: members
+    description: Member profile management
+  - name: stats
+    description: Studio statistics and summaries
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +34,271 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: registerUser
+      tags: [auth]
+      summary: Register a new member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: User registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "409":
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: loginUser
+      tags: [auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logoutUser
+      tags: [auth]
+      summary: Logout current user
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /classes:
+    get:
+      operationId: listClasses
+      tags: [classes]
+      summary: List all classes
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [yoga, pilates, private]
+        - name: instructorId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of classes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Class"
+    post:
+      operationId: createClass
+      tags: [classes]
+      summary: Create a new class
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewClassInput"
+      responses:
+        "201":
+          description: Class created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Class"
+
+  /classes/{id}:
+    get:
+      operationId: getClass
+      tags: [classes]
+      summary: Get a class by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Class details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Class"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /bookings:
+    get:
+      operationId: listBookings
+      tags: [bookings]
+      summary: List bookings for the current member
+      responses:
+        "200":
+          description: Member's bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Book a class
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewBookingInput"
+      responses:
+        "201":
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "409":
+          description: Already booked or class full
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /bookings/{id}:
+    delete:
+      operationId: cancelBooking
+      tags: [bookings]
+      summary: Cancel a booking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Booking cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /members/profile:
+    get:
+      operationId: getMemberProfile
+      tags: [members]
+      summary: Get current member profile
+      responses:
+        "200":
+          description: Member profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+    patch:
+      operationId: updateMemberProfile
+      tags: [members]
+      summary: Update member profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMemberBody"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+
+  /stats/studio:
+    get:
+      operationId: getStudioStats
+      tags: [stats]
+      summary: Get studio summary stats
+      responses:
+        "200":
+          description: Studio statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioStats"
+
+  /stats/upcoming:
+    get:
+      operationId: getUpcomingClasses
+      tags: [stats]
+      summary: Get upcoming classes for the week
+      responses:
+        "200":
+          description: Upcoming classes with booking status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UpcomingClass"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +306,224 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    RegisterBody:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        phone:
+          type: string
+      required: [firstName, lastName, email, password]
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    AuthResponse:
+      type: object
+      properties:
+        member:
+          $ref: "#/components/schemas/Member"
+        message:
+          type: string
+      required: [member, message]
+
+    Member:
+      type: object
+      properties:
+        id:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        avatarUrl:
+          type: string
+        membershipType:
+          type: string
+          enum: [basic, premium, vip]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, firstName, lastName, email, membershipType, createdAt]
+
+    UpdateMemberBody:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        avatarUrl:
+          type: string
+
+    Class:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        type:
+          type: string
+          enum: [yoga, pilates, private]
+        description:
+          type: string
+        instructorName:
+          type: string
+        instructorAvatarUrl:
+          type: string
+        imageUrl:
+          type: string
+        durationMinutes:
+          type: integer
+        maxCapacity:
+          type: integer
+        currentEnrollment:
+          type: integer
+        priceInCents:
+          type: integer
+        scheduledAt:
+          type: string
+          format: date-time
+        level:
+          type: string
+          enum: [beginner, intermediate, advanced, all]
+        tags:
+          type: array
+          items:
+            type: string
+      required: [id, title, type, description, instructorName, durationMinutes, maxCapacity, currentEnrollment, priceInCents, scheduledAt, level]
+
+    NewClassInput:
+      type: object
+      properties:
+        title:
+          type: string
+        type:
+          type: string
+          enum: [yoga, pilates, private]
+        description:
+          type: string
+        instructorName:
+          type: string
+        durationMinutes:
+          type: integer
+        maxCapacity:
+          type: integer
+        priceInCents:
+          type: integer
+        scheduledAt:
+          type: string
+          format: date-time
+        level:
+          type: string
+          enum: [beginner, intermediate, advanced, all]
+      required: [title, type, description, instructorName, durationMinutes, maxCapacity, priceInCents, scheduledAt, level]
+
+    Booking:
+      type: object
+      properties:
+        id:
+          type: integer
+        memberId:
+          type: integer
+        classId:
+          type: integer
+        status:
+          type: string
+          enum: [confirmed, cancelled, attended]
+        bookedAt:
+          type: string
+          format: date-time
+        class:
+          $ref: "#/components/schemas/Class"
+      required: [id, memberId, classId, status, bookedAt]
+
+    NewBookingInput:
+      type: object
+      properties:
+        classId:
+          type: integer
+      required: [classId]
+
+    StudioStats:
+      type: object
+      properties:
+        totalMembers:
+          type: integer
+        totalClasses:
+          type: integer
+        activeBookings:
+          type: integer
+        classBreakdown:
+          type: object
+          properties:
+            yoga:
+              type: integer
+            pilates:
+              type: integer
+            private:
+              type: integer
+          required: [yoga, pilates, private]
+      required: [totalMembers, totalClasses, activeBookings, classBreakdown]
+
+    UpcomingClass:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        type:
+          type: string
+          enum: [yoga, pilates, private]
+        instructorName:
+          type: string
+        scheduledAt:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+        availableSpots:
+          type: integer
+        priceInCents:
+          type: integer
+        isBooked:
+          type: boolean
+        imageUrl:
+          type: string
+      required: [id, title, type, instructorName, scheduledAt, durationMinutes, availableSpots, priceInCents, isBooked]
