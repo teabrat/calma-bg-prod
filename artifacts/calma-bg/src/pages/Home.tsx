@@ -200,19 +200,22 @@ export default function Home() {
               {[
                 {
                   title: "Yoga Classes",
-                  price: "5200",
+                  priceEur: 25,
+                  priceUsd: 27,
                   color: "#00c9b1",
                   desc: "Find peace and flexibility with our traditional yoga sessions.",
                 },
                 {
                   title: "Pilates Sessions",
-                  price: "750",
+                  priceEur: 30,
+                  priceUsd: 32,
                   color: "#FF9D00",
                   desc: "Strengthen your core and improve posture.",
                 },
                 {
                   title: "Private Training",
-                  price: "1330",
+                  priceEur: 65,
+                  priceUsd: 70,
                   color: "#00FF88",
                   desc: "1-on-1 sessions tailored specifically to your goals.",
                 },
@@ -230,11 +233,16 @@ export default function Home() {
                       {cls.title}
                     </h3>
                     <p className="text-white/50 mb-6 min-h-[48px]">{cls.desc}</p>
-                    <div className="text-3xl font-bold mb-8 text-white">
-                      ₣ {cls.price}{" "}
-                      <span className="text-sm text-white/40 font-normal">
-                        / session
-                      </span>
+                    <div className="mb-8">
+                      <div className="text-3xl font-bold text-white">
+                        €{cls.priceEur}
+                        <span className="text-sm text-white/40 font-normal">
+                          {" "}/ session
+                        </span>
+                      </div>
+                      <div className="text-sm text-white/40 mt-1">
+                        ≈ ${cls.priceUsd} USD
+                      </div>
                     </div>
                     <Link href="/classes">
                       <Button className="w-full bg-white/5 hover:bg-white/10 border border-white/10 text-white rounded-full group-hover:bg-[#00c9b1] group-hover:text-black group-hover:border-transparent transition-all">
