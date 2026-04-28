@@ -34,32 +34,30 @@ pnpm workspace monorepo using TypeScript. CALMA BG is a yoga and pilates wellnes
 - Multicolor lotus logo (teal + orange + green gradients)
 
 ### Pages
-- `/` — Landing page (public) — hero, features, classes overview
-- `/classes` — Browse all classes with filter by type (yoga/pilates/private)
-- `/login` — Member login
-- `/register` — Member onboarding (multi-step registration)
-- `/dashboard` — Member dashboard (protected) — upcoming classes, bookings, stats
-- `/profile` — Member profile management (protected)
+- `/` — Landing page (public)
+- `/classes` — Browse all classes
+- `/login`, `/register` — Auth pages
+- `/dashboard` — Member dashboard (protected)
+- `/profile` — Member profile (protected)
+- `/video/:sessionId` — Protected video player with access check + lock screen
+- `/admin/dashboard` — Admin sessions management (admin-only)
 
 ### Database Schema
-- `members` — Users with membership types (basic/premium/vip)
-- `classes` — Yoga/pilates/private classes with scheduling
-- `bookings` — Class bookings with status tracking
+- `members` — Users (basic/premium/vip), `is_admin` flag
+- `classes` — Yoga/pilates/private sessions, includes `video_url` + `spots_filled`
+- `bookings` — Reservations with status (confirmed/cancelled/attended)
+- `user_access` — Paid content grants (member ↔ class), payment_status, transaction_id, expires_at
 
 ### API Routes
-- `POST /api/auth/register` — Register new member
-- `POST /api/auth/login` — Login
-- `POST /api/auth/logout` — Logout
-- `GET /api/auth/me` — Current user
-- `GET /api/classes` — List classes (filter by type)
-- `GET /api/classes/:id` — Single class
-- `POST /api/classes` — Create class
-- `GET /api/bookings` — Member's bookings
-- `POST /api/bookings` — Book a class
-- `DELETE /api/bookings/:id` — Cancel booking
-- `GET /api/members/profile` — Member profile
-- `PATCH /api/members/profile` — Update profile
-- `GET /api/stats/studio` — Studio statistics
-- `GET /api/stats/upcoming` — Upcoming classes this week
+- Auth: `POST /api/auth/register`, `/login`, `/logout`, `GET /api/auth/me`
+- Classes: `GET /api/classes`, `GET /api/classes/:id`
+- Access: `GET /api/classes/:id/access` — returns `{hasAccess, videoUrl?, reason?, priceInCents}`
+- Bookings: `GET /api/bookings`, `POST /api/bookings` (increments `spots_filled`, creates `user_access`), `DELETE /api/bookings/:id` (decrements + revokes access)
+- Members: `GET /api/members/profile`, `PATCH /api/members/profile`
+- Stats: `GET /api/stats/studio`, `GET /api/stats/upcoming`
+- Admin: `POST /api/admin/classes` — create new session (requires `is_admin`)
+
+### Production Migration
+- `supabase/schema.sql` — full PostgreSQL export for Supabase (enums, tables, FKs, indexes, optional triggers + RLS)
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.

@@ -47,6 +47,7 @@ export interface Member {
   phone?: string;
   avatarUrl?: string;
   membershipType: MemberMembershipType;
+  isAdmin: boolean;
   createdAt: string;
 }
 
@@ -87,6 +88,7 @@ export interface Class {
   instructorName: string;
   instructorAvatarUrl?: string;
   imageUrl?: string;
+  videoUrl?: string;
   durationMinutes: number;
   maxCapacity: number;
   currentEnrollment: number;
@@ -120,11 +122,20 @@ export interface NewClassInput {
   type: NewClassInputType;
   description: string;
   instructorName: string;
+  imageUrl?: string;
+  videoUrl?: string;
   durationMinutes: number;
   maxCapacity: number;
   priceInCents: number;
   scheduledAt: string;
   level: NewClassInputLevel;
+}
+
+export interface AccessCheck {
+  hasAccess: boolean;
+  videoUrl?: string;
+  reason?: string;
+  priceInCents?: number;
 }
 
 export type BookingStatus = (typeof BookingStatus)[keyof typeof BookingStatus];

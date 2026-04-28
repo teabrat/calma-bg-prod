@@ -42,6 +42,7 @@ export const LoginUserResponse = zod.object({
     phone: zod.string().optional(),
     avatarUrl: zod.string().optional(),
     membershipType: zod.enum(["basic", "premium", "vip"]),
+    isAdmin: zod.boolean(),
     createdAt: zod.coerce.date(),
   }),
   message: zod.string(),
@@ -65,6 +66,7 @@ export const GetMeResponse = zod.object({
   phone: zod.string().optional(),
   avatarUrl: zod.string().optional(),
   membershipType: zod.enum(["basic", "premium", "vip"]),
+  isAdmin: zod.boolean(),
   createdAt: zod.coerce.date(),
 });
 
@@ -84,6 +86,7 @@ export const ListClassesResponseItem = zod.object({
   instructorName: zod.string(),
   instructorAvatarUrl: zod.string().optional(),
   imageUrl: zod.string().optional(),
+  videoUrl: zod.string().optional(),
   durationMinutes: zod.number(),
   maxCapacity: zod.number(),
   currentEnrollment: zod.number(),
@@ -102,6 +105,8 @@ export const CreateClassBody = zod.object({
   type: zod.enum(["yoga", "pilates", "private"]),
   description: zod.string(),
   instructorName: zod.string(),
+  imageUrl: zod.string().optional(),
+  videoUrl: zod.string().optional(),
   durationMinutes: zod.number(),
   maxCapacity: zod.number(),
   priceInCents: zod.number(),
@@ -124,6 +129,7 @@ export const GetClassResponse = zod.object({
   instructorName: zod.string(),
   instructorAvatarUrl: zod.string().optional(),
   imageUrl: zod.string().optional(),
+  videoUrl: zod.string().optional(),
   durationMinutes: zod.number(),
   maxCapacity: zod.number(),
   currentEnrollment: zod.number(),
@@ -151,6 +157,7 @@ export const ListBookingsResponseItem = zod.object({
       instructorName: zod.string(),
       instructorAvatarUrl: zod.string().optional(),
       imageUrl: zod.string().optional(),
+      videoUrl: zod.string().optional(),
       durationMinutes: zod.number(),
       maxCapacity: zod.number(),
       currentEnrollment: zod.number(),
@@ -192,6 +199,7 @@ export const GetMemberProfileResponse = zod.object({
   phone: zod.string().optional(),
   avatarUrl: zod.string().optional(),
   membershipType: zod.enum(["basic", "premium", "vip"]),
+  isAdmin: zod.boolean(),
   createdAt: zod.coerce.date(),
 });
 
@@ -213,6 +221,7 @@ export const UpdateMemberProfileResponse = zod.object({
   phone: zod.string().optional(),
   avatarUrl: zod.string().optional(),
   membershipType: zod.enum(["basic", "premium", "vip"]),
+  isAdmin: zod.boolean(),
   createdAt: zod.coerce.date(),
 });
 
@@ -248,3 +257,34 @@ export const GetUpcomingClassesResponseItem = zod.object({
 export const GetUpcomingClassesResponse = zod.array(
   GetUpcomingClassesResponseItem,
 );
+
+/**
+ * @summary Check if current member has video access for a class
+ */
+export const CheckClassAccessParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const CheckClassAccessResponse = zod.object({
+  hasAccess: zod.boolean(),
+  videoUrl: zod.string().optional(),
+  reason: zod.string().optional(),
+  priceInCents: zod.number().optional(),
+});
+
+/**
+ * @summary Admin — create a new class/session
+ */
+export const AdminCreateClassBody = zod.object({
+  title: zod.string(),
+  type: zod.enum(["yoga", "pilates", "private"]),
+  description: zod.string(),
+  instructorName: zod.string(),
+  imageUrl: zod.string().optional(),
+  videoUrl: zod.string().optional(),
+  durationMinutes: zod.number(),
+  maxCapacity: zod.number(),
+  priceInCents: zod.number(),
+  scheduledAt: zod.coerce.date(),
+  level: zod.enum(["beginner", "intermediate", "advanced", "all"]),
+});

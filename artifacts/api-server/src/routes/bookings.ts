@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { db, bookingsTable, classesTable } from "@workspace/db";
+import { db, bookingsTable, classesTable, userAccessTable } from "@workspace/db";
 import { eq, and, sql } from "drizzle-orm";
 import { formatClass } from "./classes";
 
@@ -22,19 +22,13 @@ router.get("/bookings", async (req, res) => {
   const result = await Promise.all(
     bookings.map(async (b) => {
       const [classRow] = await db.select().from(classesTable).where(eq(classesTable.id, b.classId)).limit(1);
-      const enrollments = classRow
-        ? await db
-            .select({ count: sql<number>`count(*)::int` })
-            .from(bookingsTable)
-            .where(and(eq(bookingsTable.classId, classRow.id), eq(bookingsTable.status, "confirmed")))
-        : [{ count: 0 }];
       return {
         id: b.id,
         memberId: b.memberId,
         classId: b.classId,
         status: b.status,
         bookedAt: b.bookedAt.toISOString(),
-        class: classRow ? formatClass(classRow, enrollments[0]?.count ?? 0) : undefined,
+        class: classRow ? formatClass(classRow) : undefined,
       };
     }),
   );
@@ -61,7 +55,13 @@ router.post("/bookings", async (req, res) => {
   const existing = await db
     .select()
     .from(bookingsTable)
-    .where(and(eq(bookingsTable.memberId, memberId), eq(bookingsTable.classId, classId), eq(bookingsTable.status, "confirmed")))
+    .where(
+      and(
+        eq(bookingsTable.memberId, memberId),
+        eq(bookingsTable.classId, classId),
+        eq(bookingsTable.status, "confirmed"),
+      ),
+    )
     .limit(1);
 
   if (existing.length > 0) {
@@ -69,17 +69,37 @@ router.post("/bookings", async (req, res) => {
     return;
   }
 
-  const enrollments = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(bookingsTable)
-    .where(and(eq(bookingsTable.classId, classId), eq(bookingsTable.status, "confirmed")));
-
-  if ((enrollments[0]?.count ?? 0) >= classRow.maxCapacity) {
+  if (classRow.spotsFilled >= classRow.maxCapacity) {
     res.status(409).json({ error: "Class is full" });
     return;
   }
 
-  const [booking] = await db.insert(bookingsTable).values({ memberId, classId, status: "confirmed" }).returning();
+  // Simulate successful payment transaction
+  const transactionId = `sim_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+
+  // Create booking
+  const [booking] = await db
+    .insert(bookingsTable)
+    .values({ memberId, classId, status: "confirmed" })
+    .returning();
+
+  // Increment spots_filled atomically
+  const [updatedClass] = await db
+    .update(classesTable)
+    .set({ spotsFilled: sql`${classesTable.spotsFilled} + 1` })
+    .where(eq(classesTable.id, classId))
+    .returning();
+
+  // Grant video/content access
+  await db
+    .insert(userAccessTable)
+    .values({
+      memberId,
+      classId,
+      paymentStatus: "paid",
+      transactionId,
+    })
+    .onConflictDoNothing();
 
   res.status(201).json({
     id: booking.id,
@@ -87,7 +107,7 @@ router.post("/bookings", async (req, res) => {
     classId: booking.classId,
     status: booking.status,
     bookedAt: booking.bookedAt.toISOString(),
-    class: formatClass(classRow, (enrollments[0]?.count ?? 0) + 1),
+    class: formatClass(updatedClass),
   });
 });
 
@@ -107,12 +127,23 @@ router.delete("/bookings/:id", async (req, res) => {
     .where(and(eq(bookingsTable.id, id), eq(bookingsTable.memberId, memberId)))
     .limit(1);
 
-  if (!booking) {
+  if (!booking || booking.status === "cancelled") {
     res.status(404).json({ error: "Booking not found" });
     return;
   }
 
   await db.update(bookingsTable).set({ status: "cancelled" }).where(eq(bookingsTable.id, id));
+
+  // Decrement spots_filled
+  await db
+    .update(classesTable)
+    .set({ spotsFilled: sql`GREATEST(${classesTable.spotsFilled} - 1, 0)` })
+    .where(eq(classesTable.id, booking.classId));
+
+  // Revoke access
+  await db
+    .delete(userAccessTable)
+    .where(and(eq(userAccessTable.memberId, memberId), eq(userAccessTable.classId, booking.classId)));
 
   res.json({ message: "Booking cancelled successfully" });
 });

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Search, User } from "lucide-react";
+import { Search, User, ShieldAlert } from "lucide-react";
 import { Logo } from "./Logo";
 import { Button } from "./ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -58,12 +58,26 @@ export function Navbar() {
           </button>
 
           {user ? (
-            <Link href="/dashboard">
-              <Button variant="outline" className="gap-2 bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-white">
-                <User className="w-4 h-4" />
-                Dashboard
-              </Button>
-            </Link>
+            <div className="flex items-center gap-2">
+              {user.isAdmin && (
+                <Link href="/admin/dashboard">
+                  <Button
+                    variant="outline"
+                    className="hidden sm:inline-flex gap-2 bg-[#00c9b1]/10 border-[#00c9b1]/30 text-[#00c9b1] hover:bg-[#00c9b1]/20 hover:text-[#00c9b1]"
+                    data-testid="link-nav-admin"
+                  >
+                    <ShieldAlert className="w-4 h-4" />
+                    Admin
+                  </Button>
+                </Link>
+              )}
+              <Link href="/dashboard">
+                <Button variant="outline" className="gap-2 bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-white">
+                  <User className="w-4 h-4" />
+                  Dashboard
+                </Button>
+              </Link>
+            </div>
           ) : (
             <Link href="/login">
               <Button className="bg-[#00c9b1] hover:bg-[#00a894] text-black font-semibold rounded-full px-6 glow-effect">

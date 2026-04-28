@@ -5,6 +5,7 @@ import classesRouter from "./classes";
 import bookingsRouter from "./bookings";
 import membersRouter from "./members";
 import statsRouter from "./stats";
+import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(classesRouter);
 router.use(bookingsRouter);
 router.use(membersRouter);
 router.use(statsRouter);
+router.use(adminRouter);
 
 export default router;

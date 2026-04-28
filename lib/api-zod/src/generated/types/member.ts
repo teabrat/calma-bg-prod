@@ -15,5 +15,6 @@ export interface Member {
   phone?: string;
   avatarUrl?: string;
   membershipType: MemberMembershipType;
+  isAdmin: boolean;
   createdAt: Date;
 }

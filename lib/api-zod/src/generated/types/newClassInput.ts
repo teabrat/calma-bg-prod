@@ -13,6 +13,8 @@ export interface NewClassInput {
   type: NewClassInputType;
   description: string;
   instructorName: string;
+  imageUrl?: string;
+  videoUrl?: string;
   durationMinutes: number;
   maxCapacity: number;
   priceInCents: number;

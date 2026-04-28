@@ -16,6 +16,7 @@ export interface Class {
   instructorName: string;
   instructorAvatarUrl?: string;
   imageUrl?: string;
+  videoUrl?: string;
   durationMinutes: number;
   maxCapacity: number;
   currentEnrollment: number;

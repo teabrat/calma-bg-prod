@@ -299,6 +299,50 @@ paths:
                 items:
                   $ref: "#/components/schemas/UpcomingClass"
 
+  /classes/{id}/access:
+    get:
+      operationId: checkClassAccess
+      tags: [classes]
+      summary: Check if current member has video access for a class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Access check result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessCheck"
+
+  /admin/classes:
+    post:
+      operationId: adminCreateClass
+      tags: [admin]
+      summary: Admin — create a new class/session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewClassInput"
+      responses:
+        "201":
+          description: Class created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Class"
+        "403":
+          description: Forbidden — admin only
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -373,10 +417,12 @@ components:
         membershipType:
           type: string
           enum: [basic, premium, vip]
+        isAdmin:
+          type: boolean
         createdAt:
           type: string
           format: date-time
-      required: [id, firstName, lastName, email, membershipType, createdAt]
+      required: [id, firstName, lastName, email, membershipType, isAdmin, createdAt]
 
     UpdateMemberBody:
       type: object
@@ -407,6 +453,8 @@ components:
         instructorAvatarUrl:
           type: string
         imageUrl:
+          type: string
+        videoUrl:
           type: string
         durationMinutes:
           type: integer
@@ -440,6 +488,10 @@ components:
           type: string
         instructorName:
           type: string
+        imageUrl:
+          type: string
+        videoUrl:
+          type: string
         durationMinutes:
           type: integer
         maxCapacity:
@@ -453,6 +505,19 @@ components:
           type: string
           enum: [beginner, intermediate, advanced, all]
       required: [title, type, description, instructorName, durationMinutes, maxCapacity, priceInCents, scheduledAt, level]
+
+    AccessCheck:
+      type: object
+      properties:
+        hasAccess:
+          type: boolean
+        videoUrl:
+          type: string
+        reason:
+          type: string
+        priceInCents:
+          type: integer
+      required: [hasAccess]
 
     Booking:
       type: object

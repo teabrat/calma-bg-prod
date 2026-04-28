@@ -33,6 +33,7 @@ import {
   ArrowRight,
   CalendarDays,
   Filter,
+  PlayCircle,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -164,6 +165,14 @@ export default function Dashboard() {
                             {nextBooking.class.durationMinutes} Minutes
                           </div>
                         </div>
+                        <Link href={`/video/${nextBooking.class.id}`}>
+                          <Button
+                            className="w-full bg-[#00c9b1] text-black hover:bg-[#00a894] glow-effect rounded-full"
+                            data-testid="button-watch-next"
+                          >
+                            <PlayCircle className="w-4 h-4 mr-2" /> Watch / Join Session
+                          </Button>
+                        </Link>
                       </div>
                     ) : (
                       <div className="text-center py-8">
@@ -339,13 +348,14 @@ export default function Dashboard() {
                                 </div>
                               </div>
                             </div>
-                            <Link href="/classes">
+                            <Link href={`/video/${cls.id}`}>
                               <Button
                                 variant="outline"
                                 size="sm"
                                 className="bg-transparent border-white/20 text-white hover:bg-white/10 w-full sm:w-auto"
+                                data-testid={`button-open-${cls.id}`}
                               >
-                                View Details
+                                <PlayCircle className="w-4 h-4 mr-1.5" /> Open
                               </Button>
                             </Link>
                           </div>
