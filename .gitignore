@@ -44,6 +44,48 @@ Thumbs.db
 .cursor/rules/nx-rules.mdc
 .github/instructions/nx.instructions.md
 
-# Replit
+# Replit-specific configs (do NOT commit to public/portable repo)
+.replit
+replit.nix
 .cache/
+.config/
+.upm/
+.breakpoints
 .local/
+
+# Environment / secrets — NEVER commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+.envrc
+
+# Local DB / runtime artifacts
+*.sqlite
+*.sqlite3
+*.db
+postgres-data/
+pgdata/
+*.log
+logs/
+
+# Build / test artifacts
+.next
+.nuxt
+.output
+.turbo
+.vercel
+.svelte-kit
+coverage/
+playwright-report/
+.playwright/
+
+# OS noise
+*.swp
+*~
+
+# Explicit KEEP — make sure these stay in the repo
+!supabase/
+!supabase/schema.sql
